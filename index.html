@@ -328,7 +328,7 @@ function look() {
   rounds = plan(mode());
   session.dataset.phase = 'look';
   setStatus('Look first', 'Pick out what makes it recognisable');
-  countdown(LOOK, () => draw(0));
+  countdown(LOOK, () => wait(0));
 }
 function draw(i) {
   current = i;
@@ -338,7 +338,8 @@ function draw(i) {
 }
 function wait(next) {
   rest('wait');
-  setStatus(roundName(next - 1) + ' done', 'Compare your drawing with the picture');
+  if (next === 0) setStatus('Ready to draw?', 'Grab your pen, then start when you like');
+  else setStatus(roundName(next - 1) + ' done', 'Compare your drawing with the picture');
   const name = rounds[next].final ? 'final round' : `round ${next + 1}`;
   showButtons([`Start ${name}, ${label(rounds[next].seconds)}`, 'primary', () => draw(next)]);
 }
