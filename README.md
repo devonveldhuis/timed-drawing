@@ -1,9 +1,11 @@
 # Sketch rounds
 
-A timed drawing practice page. Pick a reference picture, look at it for a minute, then draw it in timed rounds.
+A timed drawing practice page. Pick a reference picture, crop it if you like, look at it for a minute, then draw it in timed rounds.
 
 - **Boil down:** 2 min, 1 min, 30 sec, 15 sec, 5 sec, with an optional final 2 min round
 - **Build up:** the same rounds in reverse
+
+Each round starts when you press the button, after a 3-2-1 countdown.
 
 The background is the timer. It drains as time passes, turns yellow at half time and red just before the end.
 
@@ -15,7 +17,7 @@ Pictures stay in your browser and are not uploaded anywhere.
 
 ## Changing the times
 
-Edit `LOOK`, `ROUNDS` and `FINAL` at the top of the script in `index.html`. All times are in seconds.
+Edit `LOOK`, `READY`, `ROUNDS` and `FINAL` at the top of the script in `index.html`. All times are in seconds.
 
 ## Font
 
