@@ -5,7 +5,7 @@ A timed drawing practice page. Pick a reference picture, crop it if you like, lo
 - **Boil down:** 2 min, 1 min, 30 sec, 15 sec, 5 sec, with an optional final 2 min round
 - **Build up:** the same rounds in reverse
 
-Each round starts when you press the button, after a 3-2-1 countdown.
+Each round starts when you press the button, after a 3-2-1 countdown, and ends with three dings.
 
 The background is the timer. It drains as time passes, turns yellow at half time and red just before the end.
 

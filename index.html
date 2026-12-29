@@ -426,6 +426,34 @@ if (store.get('mode') === 'up') document.querySelector('[value=up]').checked = t
 $('final').checked = store.get('final') === '1';
 showModes();
 
+// ---------- Sound ----------
+let audio = null;
+// Browsers only allow sound after a click or key press, so every start button calls this.
+function allowSound() {
+  try {
+    audio ??= new AudioContext();
+    if (audio.state !== 'running') audio.resume().catch(() => {});
+  } catch {}
+}
+// Three bell notes, made here so there is no sound file to load.
+function ding(ctx) {
+  if (!ctx) return;
+  for (let i = 0; i < 3; i++) {
+    const start = ctx.currentTime + .02 + i * .28;
+    // A bell is a main note plus quieter, faster-fading higher ones
+    for (const [ratio, volume, length] of [[1, .3, 1.1], [2.76, .1, .5], [5.4, .04, .25]]) {
+      const note = ctx.createOscillator(), gain = ctx.createGain();
+      note.frequency.value = 1175 * ratio;
+      gain.gain.setValueAtTime(0, start);
+      gain.gain.linearRampToValueAtTime(volume, start + .005);
+      gain.gain.exponentialRampToValueAtTime(.0001, start + length);
+      note.connect(gain).connect(ctx.destination);
+      note.start(start);
+      note.stop(start + length);
+    }
+  }
+}
+
 // ---------- Running a session ----------
 let rounds = [];
 let current = 0;
@@ -468,6 +496,7 @@ function look() {
   countdown(LOOK, () => wait(0));
 }
 function ready(i) {
+  allowSound();
   session.dataset.phase = 'ready';
   setStatus('Get ready', `${roundName(i)}, ${label(rounds[i].seconds)}`);
   runTimer(READY, left => setText($('clock'), String(Math.ceil(left))), () => draw(i));
@@ -476,7 +505,10 @@ function draw(i) {
   current = i;
   session.dataset.phase = 'draw';
   setStatus(roundName(i), `Draw it in ${label(rounds[i].seconds)}`);
-  countdown(rounds[i].seconds, () => i + 1 < rounds.length ? wait(i + 1) : done());
+  countdown(rounds[i].seconds, () => {
+    ding(audio);
+    if (i + 1 < rounds.length) wait(i + 1); else done();
+  });
 }
 function wait(next) {
   rest('wait');
@@ -513,6 +545,7 @@ function begin() {
   session.hidden = false;
   $('quit').hidden = false;
   stayAwake();
+  allowSound();
   look();
 }
 function leave() {
