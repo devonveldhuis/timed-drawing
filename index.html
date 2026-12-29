@@ -148,7 +148,7 @@ button { cursor: pointer; }
 #clock { font-size: 5.5rem; font-weight: 800; line-height: 1; min-width: 3.2ch; text-align: center; font-variant-numeric: tabular-nums; }
 #actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .8rem; }
 #actions .secondary { font-size: 1.25rem; }
-#quit { justify-self: end; }
+.corner { justify-self: end; display: flex; gap: .8rem; }
 
 @media (max-width: 760px) {
   #setup { grid-template-columns: minmax(0, 1fr); padding: 1.25rem; align-content: start; }
@@ -216,7 +216,10 @@ button { cursor: pointer; }
       <div id="clock" role="timer"></div>
       <div id="actions"></div>
     </div>
-    <button class="secondary" id="quit">Quit</button>
+    <div class="corner">
+      <button class="secondary" id="skip">Skip</button>
+      <button class="secondary" id="quit">Quit</button>
+    </div>
   </div>
 </main>
 
@@ -466,6 +469,7 @@ function roundName(i) { return rounds[i].final ? 'Final round' : `Round ${i + 1}
 // Calls onTick with the seconds left until time is up, then onDone.
 function runTimer(seconds, onTick, onDone) {
   clearInterval(ticker);
+  $('skip').hidden = true;   // only the look timer shows it
   const end = performance.now() + seconds * 1000;
   $('clock').hidden = false;
   $('actions').hidden = true;
@@ -494,6 +498,8 @@ function look() {
   session.dataset.phase = 'look';
   setStatus('Look first', 'Pick out what makes it recognisable');
   countdown(LOOK, () => wait(0));
+  $('skip').hidden = false;
+  $('skip').focus({ preventScroll: true });   // so Space or Enter skips
 }
 function ready(i) {
   allowSound();
@@ -528,6 +534,7 @@ function rest(phase) {
   document.title = 'Sketch rounds';
 }
 function showButtons(...buttons) {
+  $('skip').hidden = true;
   $('clock').hidden = true;
   $('actions').hidden = false;
   $('actions').replaceChildren(...buttons.map(([text, style, action]) => {
@@ -557,6 +564,7 @@ function leave() {
 }
 $('go').onclick = begin;
 $('quit').onclick = leave;
+$('skip').onclick = () => ready(0);
 
 // Keep the screen on. Browsers only allow this on https or localhost.
 let awake = null;
